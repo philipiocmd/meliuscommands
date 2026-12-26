@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="description" content="A beginner-friendly MeliusCommands command builder for Minecraft.">
+  <title>MeliusCommands Builder</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+
+  <div id="localFileWarning" class="local-file-warning" hidden>
+    <strong>Local preview needs a small web server.</strong>
+    <span>Opening index.html directly blocks JavaScript modules in most browsers, so the live JSON preview will not run. On Windows, open Command Prompt in this folder, run <code>py -m http.server 8000</code>, then visit <code>http://localhost:8000</code>. No Node.js required.</span>
+  </div>
+  <script>
+    if (location.protocol === "file:") {
+      const warning = document.getElementById("localFileWarning");
+      if (warning) warning.hidden = false;
+    }
+  </script>
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="MeliusCommands Builder home"><span class="brand-mark">M</span><span>MeliusCommands <small>BUILDER</small></span></a>
+    <div class="top-links"><a href="https://github.com/DrexHD/MeliusCommands" target="_blank" rel="noopener">Mod documentation ↗</a><a href="https://discord.gg/HeZayd6SxF" target="_blank" rel="noopener">Discord ↗</a></div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow"><span class="dot"></span> MINECRAFT COMMAND CREATOR</div>
+    <h1>Make commands.<br><span>Skip the JSON headaches.</span></h1>
+    <p>Build MeliusCommands files with a visual editor, or turn a Minecraft function into one custom command.</p>
+  </section>
+
+  <nav class="tabs" aria-label="Main navigation">
+    <button class="tab active" data-page="builderPage">Command Builder</button>
+    <button class="tab" data-page="functionsPage">Function Importer</button>
+    <button class="tab" data-page="sharedPage">Shared Commands</button>
+    <button class="tab" data-page="myPage">My Commands</button>
+    <button class="tab" data-page="accountPage">Account <span id="accountDot" class="nav-dot"></span></button>
+  </nav>
+
+  <main>
+    <section id="builderPage" class="page active">
+      <div class="builder-grid">
+        <div class="panel">
+          <div class="panel-heading"><div><span class="step">01</span><h2>Command details</h2></div><span class="tag">START HERE</span></div>
+          <p class="muted">Choose the name players will type after the slash.</p>
+          <div class="field"><label for="cmdName">Command name</label><div class="input-prefix"><span>/</span><input id="cmdName" value="heal" maxlength="32" placeholder="heal"></div><small>Use letters, numbers, underscores or hyphens.</small></div>
+          <div class="field"><label for="description">Description <span class="optional">OPTIONAL</span></label><input id="description" maxlength="180" placeholder="A short note about what this command does"></div>
+
+          <div class="section-heading"><div><span class="step">02</span><h2>Arguments</h2></div><span class="optional">OPTIONAL</span></div>
+          <p class="muted">Arguments are extra values players type, like a player name or a number.</p>
+          <div id="args" class="args-list"></div>
+          <button class="btn btn-secondary btn-small" id="addArg" type="button">＋ Add an argument</button>
+          <div class="info-note"><b>Example</b> <code>/heal Steve</code> uses an argument named <code>target</code>. In an execution, refer to it with <code>${target}</code>.</div>
+
+          <div class="section-heading"><div><span class="step">03</span><h2>What should it run?</h2></div></div>
+          <p class="muted">Type or paste commands, one per line. A leading <code>/</code> is removed automatically. Lines beginning with <code>#</code> become notes and are not executed.</p>
+          <div class="field"><label for="execs">Commands and notes</label><textarea id="execs" rows="8" spellcheck="false"># Restore health and saturation
+/effect give ${target} minecraft:instant_health 1 1
+/effect give ${target} minecraft:saturation 1 1</textarea><small>Example: <code># This is a note</code> · <code>/say hello</code> becomes <code>say hello</code>.</small></div>
+          <div class="form-grid">
+            <div class="field"><label for="silent">Hide command output?</label><select id="silent"><option value="true">Yes — silent</option><option value="false">No — show output</option></select></div>
+            <div class="field"><label for="asConsole">Run as console?</label><select id="asConsole"><option value="false">No</option><option value="true">Yes</option></select></div>
+            <div class="field"><label for="opLevel">Operator level</label><select id="opLevel"><option value="4">4 — highest</option><option value="3">3</option><option value="2">2</option><option value="1">1</option><option value="0">0 — lowest</option></select></div>
+          </div>
+
+          <div class="field toggle-row"><label for="publishToggle">Publish this command to the community gallery</label><input id="publishToggle" type="checkbox"><span class="toggle-help">Public commands can be viewed and copied by anyone.</span></div>
+
+          <div class="button-row">
+            <button class="btn btn-primary" id="saveBuilder" type="button">Save to My Commands</button>
+            <button class="btn btn-primary" id="download" type="button">↓ Download JSON</button>
+            <button class="btn btn-secondary" id="copy" type="button">Copy JSON</button>
+            <button class="btn btn-secondary" id="reset" type="button">Reset example</button>
+          </div>
+          <div class="info-note"><b>Where does it go?</b> Put the downloaded <code>.json</code> file in <code>config/melius-commands/commands</code>, then run <code>/reload</code> in-game.</div>
+        </div>
+
+        <aside class="panel preview-panel">
+          <div class="panel-heading"><div><span class="step">LIVE</span><h2>Command preview</h2></div><span class="tag tag-green">JSON</span></div>
+          <p class="muted">This updates as you edit. Invalid fields are highlighted below.</p>
+          <div class="usage-label">PLAYERS WILL TYPE</div><div id="usage" class="usage">/heal &lt;target&gt;</div>
+          <div id="validation" class="validation" aria-live="polite"></div>
+          <div id="notesPreview" class="notes-preview" aria-label="Editor notes"></div>
+          <pre id="preview" class="code-preview" aria-live="polite"></pre>
+          <div class="preview-foot"><span class="live-dot"></span> Live JSON preview</div>
+          <div class="info-note"><b>Tip</b> The command file uses MeliusCommands' real command-node format. The root is a literal node; arguments are nested beneath it.</div>
+          <a class="doc-link" href="https://github.com/DrexHD/MeliusCommands/blob/main/ARGUMENTS.md" target="_blank" rel="noopener">See supported argument types ↗</a>
+        </aside>
+      </div>
+    </section>
+
+
+    <section id="functionsPage" class="page">
+      <div class="page-intro panel">
+        <span class="eyebrow">FUNCTION TOOLS</span>
+        <h2>Import Minecraft functions</h2>
+        <p class="muted">Convert a single .mcfunction file or a connected set of functions. Files are processed locally in your browser.</p>
+      </div>
+      <div class="function-import-layout">
+        <section class="panel">
+          <div class="panel-heading"><div><span class="step">01</span><h2>Single function</h2></div><span class="tag">ONE FILE</span></div>
+          <p class="muted">Import one function into the Command Builder for editing and JSON export.</p>
+          <div class="section-heading"><div><span class="step">04</span><h2>Import a .mcfunction</h2></div><span class="tag">OPTIONAL</span></div>
+          <p class="muted">Upload a file or paste its contents. Comments and command order are preserved in the editor.</p>
+          <div class="dropzone" id="drop">
+            <div class="drop-icon">⇧</div><strong>Drop your .mcfunction file here</strong><span>or choose a file from your device</span>
+            <label class="btn btn-secondary btn-small" for="file">Choose file</label><input id="file" type="file" accept=".mcfunction,text/plain">
+          </div>
+          <div class="field paste-function"><label for="functionPaste">Or paste .mcfunction contents</label><textarea id="functionPaste" rows="6" spellcheck="false" placeholder="# Give everyone a welcome item&#10;/give @a minecraft:bread 1&#10;say Function loaded"></textarea><div class="button-row"><button class="btn btn-secondary btn-small" id="importPaste" type="button">Import pasted function</button><button class="btn btn-text btn-small" id="clearPaste" type="button">Clear paste area</button></div></div>
+          <div id="uploadStatus" class="status" aria-live="polite"></div>
+          <div id="importPreview" class="import-preview" hidden></div>
+          <div class="info-note"><b>Notes:</b> Lines starting with <code>#</code> remain in the editor and in your saved library, but are omitted from downloaded MeliusCommands JSON because the mod's execution list has no comment entry type. This keeps exported JSON compatible.</div>
+          
+
+
+          <div class="button-row">
+            <button class="btn btn-primary" id="openBuilderAfterImport" type="button">Open imported command in Builder</button>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-heading"><div><span class="step">02</span><h2>Multiple functions</h2></div><span class="tag tag-green">DEPENDENCIES</span></div>
+          <p class="muted">Upload several functions together. The importer detects calls such as <code>function example:setup</code> and builds a dependency tree.</p>
+          <div class="dropzone multi-drop" id="multiDrop">
+            <div class="drop-icon">⇧</div><strong>Drop multiple .mcfunction files or a datapack functions folder</strong>
+            <span>Files are read locally in your browser and are not uploaded.</span>
+            <div class="button-row">
+              <label class="btn btn-secondary btn-small" for="multiFiles">Choose multiple files</label>
+              <label class="btn btn-secondary btn-small" for="multiFolderFiles">Choose a functions folder</label>
+            </div>
+            <input id="multiFiles" type="file" accept=".mcfunction,text/plain" multiple>
+            <input id="multiFolderFiles" type="file" accept=".mcfunction,text/plain" multiple webkitdirectory directory>
+          </div>
+          <div id="multiFileRows" class="multi-file-rows"></div>
+          <div class="form-grid multi-options">
+            <div class="field"><label for="multiRoot">Main function (entry point)</label><select id="multiRoot"></select></div>
+            <div class="field"><label for="multiCommandName">Generated command name</label><input id="multiCommandName" value="run_imported_functions" maxlength="32"></div>
+          </div>
+          <div class="field">
+            <label for="multiCallMode">How should separate commands call dependencies?</label>
+            <select id="multiCallMode">
+              <option value="original">Keep original Minecraft function calls</option>
+              <option value="linked">Experimental: link uploaded dependencies to generated commands</option>
+            </select>
+            <small>Original calls need the source datapack functions installed. Test linked calls in-game before using them on a server.</small>
+          </div>
+          <div class="multi-analysis">
+            <div><b>Dependency tree</b><pre id="multiTree">Upload multiple .mcfunction files to see their dependency tree.</pre></div>
+            <div><b>Warnings</b><pre id="multiWarnings" class="multi-warnings"></pre></div>
+          </div>
+          <div id="multiStatus" class="status" aria-live="polite"></div>
+          <div class="button-row">
+            <button class="btn btn-primary" id="multiSeparateDownload" type="button">↓ Download separate commands (.zip)</button>
+            <button class="btn btn-secondary" id="multiCombineDownload" type="button">Combine into one command</button>
+            <button class="btn btn-text btn-small" id="multiClear" type="button">Clear upload</button>
+          </div>
+          <div class="info-note"><b>Combining safety:</b> Combining is blocked when detected features such as macros, <code>return</code>, scheduling, tags, missing dependencies or cycles may change behaviour.</div>
+        </section>
+      </div>
+    </section>
+
+    <section id="sharedPage" class="page">
+      <div class="panel">
+        <div class="page-title"><div><span class="eyebrow">COMMUNITY</span><h2>Shared commands</h2><p class="muted">Discover public commands made by other MeliusCommands users.</p></div><span class="tag tag-green">PUBLIC GALLERY</span></div>
+        <div class="toolbar">
+          <div class="field search-field"><label for="sharedSearch">Search the gallery</label><input id="sharedSearch" placeholder="Search names and descriptions…"></div>
+          <div class="field sort-field"><label for="sharedSort">Sort by</label><select id="sharedSort"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="az">Alphabetical</option></select></div>
+        </div>
+        <div id="sharedGrid" class="command-grid"><div class="empty">Connect Supabase in Account to load the community gallery.</div></div>
+        <div id="sharedStatus" class="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="myPage" class="page">
+      <div class="panel">
+        <div class="page-title"><div><span class="eyebrow">YOUR WORKSPACE</span><h2>My commands</h2><p class="muted">Your saved commands, available whenever you sign in.</p></div><button class="btn btn-primary" id="saveCurrent" type="button">＋ Save current command</button></div>
+        <div id="myCommands" class="command-grid"><div class="empty">Sign in to save and manage your commands.</div></div>
+        <div id="myStatus" class="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="accountPage" class="page">
+      <div class="panel account-panel">
+        <div class="page-title"><div><span class="eyebrow">YOUR ACCOUNT</span><h2 id="accountTitle">Sign in to your workspace</h2><p class="muted">Create an account to sync your command library and publish commands.</p></div></div>
+        <div id="signedOut">
+          <div class="auth-switch"><button class="auth-tab active" data-auth="login">Sign in</button><button class="auth-tab" data-auth="register">Create account</button></div>
+          <div class="field"><label for="accountEmail">Email address</label><input id="accountEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+          <div class="field"><label for="accountPassword">Password</label><input id="accountPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
+          <div id="displayNameField" class="field" hidden><label for="accountName">Display name</label><input id="accountName" maxlength="40" placeholder="How your name appears in the gallery"></div>
+          <div class="button-row"><button class="btn btn-primary" id="authSubmit" type="button">Sign in</button><button class="btn btn-text" id="forgotPassword" type="button">Forgot password?</button></div>
+        </div>
+        <div id="signedIn" hidden>
+          <div class="signed-card"><div class="avatar">M</div><div><strong id="userEmail"></strong><p class="muted" id="userDisplayName"></p></div></div>
+          <button class="btn btn-secondary" id="signOut" type="button">Sign out</button>
+        </div>
+        <div id="passwordRecovery" hidden>
+          <div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" placeholder="Enter your new password"></div>
+          <button class="btn btn-primary" id="updatePassword" type="button">Update password</button>
+        </div>
+        <div id="accountStatus" class="status" aria-live="polite"></div>
+        <div class="setup-warning" id="setupWarning"><b>Supabase setup required</b><p>Add your Supabase Project URL and anon/publishable key in <code>js/supabase.js</code>. Until then, online accounts, cloud saves and community sharing are disabled. No fake login is used.</p><a href="./README.md">Open setup guide ↗</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">Made for the <a href="https://github.com/DrexHD/MeliusCommands" target="_blank" rel="noopener">MeliusCommands mod</a> · <a href="https://discord.gg/HeZayd6SxF" target="_blank" rel="noopener">Join the Discord</a></footer>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="commandDialog" class="dialog"><form method="dialog"><button class="dialog-close" aria-label="Close">×</button></form><div id="dialogContent"></div></dialog>
+</body>
+</html>
